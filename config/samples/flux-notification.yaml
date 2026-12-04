@@ -1,0 +1,23 @@
+# Flux notification-controller objects that send events to the controller.
+# Not part of the samples kustomization: apply them only in clusters with Flux installed.
+apiVersion: notification.toolkit.fluxcd.io/v1beta3
+kind: Provider
+metadata:
+  name: slashsre-devops-controller
+  namespace: flux-system
+spec:
+  type: generic
+  address: http://slashsre-devops-controller.slashsre-system.svc:9898/webhooks/flux
+---
+apiVersion: notification.toolkit.fluxcd.io/v1beta3
+kind: Alert
+metadata:
+  name: slashsre-devops-controller
+  namespace: flux-system
+spec:
+  providerRef:
+    name: slashsre-devops-controller
+  eventSeverity: info
+  eventSources:
+  - kind: Kustomization
+    name: "*"

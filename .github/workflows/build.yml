@@ -70,6 +70,8 @@ jobs:
         with:
           context: .
           push: true
+          # arm64 for Apple Silicon (kind) and Graviton nodes; Go cross-compiles, no QEMU needed.
+          platforms: linux/amd64,linux/arm64
           tags: |
             ghcr.io/${{ github.repository }}:${{ github.sha }}
             ghcr.io/${{ github.repository }}:latest

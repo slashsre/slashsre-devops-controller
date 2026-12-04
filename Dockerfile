@@ -1,5 +1,8 @@
+# Stages that only produce platform-independent output run on the build host
+# ($BUILDPLATFORM); Go cross-compiles for $TARGETARCH, so multi-arch builds need no QEMU.
+
 # ---- UI ----
-FROM node:22-alpine AS ui
+FROM --platform=$BUILDPLATFORM node:22-alpine AS ui
 WORKDIR /ui
 COPY ui/package*.json ./
 RUN npm ci
@@ -7,8 +10,10 @@ COPY ui/ ./
 RUN npm run build
 
 # ---- Go ----
-FROM golang:1.24-alpine AS build
+FROM --platform=$BUILDPLATFORM golang:1.24-alpine AS build
 ARG REVISION=unknown
+ARG TARGETOS
+ARG TARGETARCH
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
@@ -18,7 +23,7 @@ COPY internal/ internal/
 # The UI is embedded in the binary via go:embed.
 RUN rm -rf internal/server/ui-dist
 COPY --from=ui /ui/dist internal/server/ui-dist
-RUN CGO_ENABLED=0 go build -trimpath \
+RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build -trimpath \
     -ldflags "-s -w -X github.com/slashsre/slashsre-devops-controller/internal/version.REVISION=${REVISION}" \
     -o /out/manager ./cmd
 

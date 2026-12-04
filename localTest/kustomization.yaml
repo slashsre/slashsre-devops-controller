@@ -1,0 +1,32 @@
+# Local overlay for the kind cluster: deploys the controller pulling the image
+# from the private GHCR package with the "ghcr-pull" imagePullSecret.
+#
+#   kubectl --context kind-slashsre apply --server-side -k localTest
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ../config/default
+images:
+- name: ghcr.io/slashsre/slashsre-devops-controller
+  newTag: latest
+patches:
+# Credentials for ghcr.io (created by hand, see README in this folder).
+- target:
+    kind: ServiceAccount
+    name: slashsre-devops-controller
+  patch: |-
+    - op: add
+      path: /imagePullSecrets
+      value:
+      - name: ghcr-pull
+# One replica is enough locally; always pull so "latest" picks up new CI builds.
+- target:
+    kind: Deployment
+    name: slashsre-devops-controller
+  patch: |-
+    - op: replace
+      path: /spec/replicas
+      value: 1
+    - op: add
+      path: /spec/template/spec/containers/0/imagePullPolicy
+      value: Always

@@ -36,26 +36,3 @@ spec:
     credentialsSecretRef:
       name: ci-credentials   # key "token"
   cooldown: 5m
----
-# Flux notification-controller: send events to the controller.
-apiVersion: notification.toolkit.fluxcd.io/v1beta3
-kind: Provider
-metadata:
-  name: slashsre-devops-controller
-  namespace: flux-system
-spec:
-  type: generic
-  address: http://slashsre-devops-controller.slashsre-system.svc:9898/webhooks/flux
----
-apiVersion: notification.toolkit.fluxcd.io/v1beta3
-kind: Alert
-metadata:
-  name: slashsre-devops-controller
-  namespace: flux-system
-spec:
-  providerRef:
-    name: slashsre-devops-controller
-  eventSeverity: info
-  eventSources:
-  - kind: Kustomization
-    name: "*"
