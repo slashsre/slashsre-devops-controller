@@ -2,7 +2,7 @@
 # ($BUILDPLATFORM); Go cross-compiles for $TARGETARCH, so multi-arch builds need no QEMU.
 
 # ---- UI ----
-FROM --platform=$BUILDPLATFORM node:22-alpine AS ui
+FROM --platform=$BUILDPLATFORM node:26-alpine AS ui
 WORKDIR /ui
 COPY ui/package*.json ./
 RUN npm ci
