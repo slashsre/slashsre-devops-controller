@@ -10,7 +10,7 @@ COPY ui/ ./
 RUN npm run build
 
 # ---- Go ----
-FROM --platform=$BUILDPLATFORM golang:1.24-alpine AS build
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build
 ARG REVISION=unknown
 ARG TARGETOS
 ARG TARGETARCH

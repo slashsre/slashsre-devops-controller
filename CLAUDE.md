@@ -1,7 +1,7 @@
 # slashsre-devops-controller
 
 Kubernetes controller (controller-runtime) for day-2 operations configured through CRDs in the
-`slashsre.controller.io/v1alpha1` API group. Go module `github.com/slashsre/slashsre-devops-controller`, Go 1.24.
+`slashsre.controller.io/v1alpha1` API group. Go module `github.com/slashsre/slashsre-devops-controller`, Go 1.25+ (CI e imagen con 1.27).
 
 ## Layout
 
