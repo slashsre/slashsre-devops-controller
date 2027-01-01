@@ -1,6 +1,6 @@
 # slashsre-devops-controller UI
 
-Svelte 4 + Vite single page application embedded in the controller binary.
+Svelte 5 + Vite 8 single page application embedded in the controller binary.
 It reads `GET /api/v1/resources` and shows the live status of every custom resource.
 
 ```bash

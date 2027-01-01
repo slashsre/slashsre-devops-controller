@@ -3,7 +3,7 @@
   import { resources } from '../lib/api.js'
   import { kinds } from '../lib/kinds.js'
 
-  $: counts = Object.fromEntries(kinds.map((k) => [k.id, $resources.data ? ($resources.data[k.id] || []).length : null]))
+  const counts = $derived( Object.fromEntries(kinds.map((k) => [k.id, $resources.data ? ($resources.data[k.id] || []).length : null])))
 </script>
 
 <div class="view-container">
