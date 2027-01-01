@@ -18,7 +18,7 @@ internal/k8sutil/              Job creation, node lookup/drain, rollout restart
 internal/server/               gorilla/mux server as manager.Runnable (all replicas), webhooks, /api/v1, embedded UI
 internal/logging/              zap logger with optional Logstash TCP output
 config/                        kustomize: crd/bases (generated), rbac/role.yaml (generated), manager, default, samples
-ui/                            Svelte 4 UI, built into internal/server/ui-dist
+ui/                            Svelte 5 (runes) UI, built into internal/server/ui-dist
 ```
 
 ## Commands

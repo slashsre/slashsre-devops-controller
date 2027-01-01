@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte'
-  import Router, { location } from 'svelte-spa-router'
+  import Router, { router } from 'svelte-spa-router'
   import { _, locale } from 'svelte-i18n'
   import './i18n/i18n'
 
@@ -20,10 +20,8 @@
 
   onMount(() => startPolling())
 
-  // Reactive helper function to check if a link is active
-  $: isActive = (path) => {
-    return $location === path;
-  }
+  // router.location is reactive state, so the template re-evaluates on navigation
+  const isActive = (path) => router.location === path
 
   // Language switcher
   function switchLanguage(lang) {
@@ -45,24 +43,22 @@
         </div>
         <div class="header-right">
           <nav class="main-nav">
-            <a href="#/" class="nav-link" class:active={isActive('/')}>{$_('nav.home')}</a>
+            <a href="#/" class={['nav-link', { active: isActive('/') }]}>{$_('nav.home')}</a>
             {#each kinds as k}
-              <a href={`#/kinds/${k.route}`} class="nav-link" class:active={isActive(`/kinds/${k.route}`)}>{$_(`nav.${k.id}`)}</a>
+              <a href={`#/kinds/${k.route}`} class={['nav-link', { active: isActive(`/kinds/${k.route}`) }]}>{$_(`nav.${k.id}`)}</a>
             {/each}
-            <a href="#/api" class="nav-link" class:active={isActive('/api')}>{$_('nav.apiDocs')}</a>
+            <a href="#/api" class={['nav-link', { active: isActive('/api') }]}>{$_('nav.apiDocs')}</a>
           </nav>
           <div class="language-switcher">
             <button 
-              class="lang-btn" 
-              class:active={$locale === 'en'}
-              on:click={() => switchLanguage('en')}
+              class={['lang-btn', { active: $locale === 'en' }]}
+              onclick={() => switchLanguage('en')}
             >
               EN
             </button>
             <button 
-              class="lang-btn" 
-              class:active={$locale === 'es'}
-              on:click={() => switchLanguage('es')}
+              class={['lang-btn', { active: $locale === 'es' }]}
+              onclick={() => switchLanguage('es')}
             >
               ES
             </button>

@@ -3,13 +3,13 @@
   import { resources, runResource } from '../lib/api.js'
   import { kindByRoute } from '../lib/kinds.js'
 
-  export let params = {}
+  let { params = {} } = $props()
 
-  $: def = kindByRoute[params.kind]
-  $: items = def && $resources.data ? $resources.data[def.id] || [] : []
+  const def = $derived(kindByRoute[params.kind])
+  const items = $derived(def && $resources.data ? $resources.data[def.id] || [] : [])
 
-  let running = {}
-  let message = null
+  let running = $state({})
+  let message = $state(null)
 
   async function run(obj) {
     const key = `${obj.metadata.namespace}/${obj.metadata.name}`
@@ -57,7 +57,7 @@
         {#if $resources.error}<span class="badge error">{$_('common.loadError')}: {$resources.error}</span>{/if}
       </div>
       {#if message}
-        <p class="run-message" class:error={!message.ok}>{message.text}</p>
+        <p class={['run-message', { error: !message.ok }]}>{message.text}</p>
       {/if}
       {#if $resources.loading}
         <p class="card-text">{$_('common.loading')}</p>
@@ -76,20 +76,19 @@
             </thead>
             <tbody>
               {#each items as obj (obj.metadata.uid)}
-                <tr class:suspended={obj.spec.suspend}>
+                <tr class={{ suspended: obj.spec.suspend }}>
                   {#if def.namespaced}<td>{obj.metadata.namespace}</td>{/if}
                   <td class="name">{obj.metadata.name}{#if obj.spec.suspend} <span class="badge">{$_('common.suspended')}</span>{/if}</td>
-                  {#each def.columns as col}
-                    {@const v = col.value(obj)}
+                  {#each def.columns.map((col) => ({ col, v: col.value(obj) })) as { col, v }}
                     <td>
                       {#if col.status}
-                        <span class="badge" class:ok={v === 'True'} class:error={v === 'False'}>{v}</span>
+                        <span class={['badge', { ok: v === 'True', error: v === 'False' }]}>{v}</span>
                       {:else}{v}{/if}
                     </td>
                   {/each}
                   {#if def.runnable}
                     <td>
-                      <button class="run-btn" disabled={running[`${obj.metadata.namespace}/${obj.metadata.name}`]} on:click={() => run(obj)}>
+                      <button class="run-btn" disabled={running[`${obj.metadata.namespace}/${obj.metadata.name}`]} onclick={() => run(obj)}>
                         {$_('common.runNow')}
                       </button>
                     </td>
